@@ -21,6 +21,10 @@ Choose **Play with friends**, pick **Race** or **Sky arena**, press **Create a r
 
 Pick one of four worlds for solo runs, races and the arena: Coral canyon, Frostfall (ice floes and snow), Cinder peak (a volcano and a lava sea) and Harbor city (towers and canals). In a room, everyone plays in the same world.
 
+## Missions
+
+Sixteen solo missions, four per world, each worth up to three stars. They cover flying, collecting, dogfights and boss fights. Stars unlock the Aqua, White and Black ship colors at 10, 24 and 40 stars. Progress is saved in your browser.
+
 ## Sky arena
 
 An open island world for dogfights. Friends in the same room can drop in at any time, and the first to 10 shootdowns wins the round. Pick up repairs, triple shot and endless boost, and use the radar to find people. Bots fill in until a friend arrives.
