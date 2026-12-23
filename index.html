@@ -104,7 +104,7 @@ dl div{display:flex;flex-direction:column-reverse}dt{font-size:14px;opacity:.85}
 <section class="veil" id="pause" hidden><h2 id="ph">Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="quit">End run</button></div><button class="tl" id="tilt2" hidden>Tilt steering: off</button><p id="tn" style="margin:0" aria-live="polite"></p></section>
 <section class="veil" id="over" hidden><h2 id="oh">Wrecked</h2><div id="final">0</div>
   <dl><div><dt>Distance</dt><dd id="od"></dd></div><div><dt>Crystals</dt><dd id="oc"></dd></div><div><dt>Drones</dt><dd id="ok"></dd></div><div><dt>Best score</dt><dd id="ob"></dd></div></dl>
-  <button class="go" id="again">Fly again</button></section>
+  <div class="row" style="justify-content:center"><button class="go" id="again">Fly again</button><button id="omenu" style="min-height:58px">Main menu</button></div></section>
 <div id="load"><h2>Sundrift</h2><p id="lt">Warming the engines</p></div>
 <script>/* three.js r158, MIT license, threejs.org */
 console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -671,7 +671,7 @@ const keep=()=>{try{localStorage.setItem('sundrift-pilot',JSON.stringify({n:me.n
 $('cols').replaceChildren(...cols.map((c,i)=>{const b=document.createElement('button');b.id='col'+i;b.style.background=c;b.setAttribute('aria-label',colN[i]);b.setAttribute('aria-pressed',i==me.c);b.onclick=()=>{me.c=i;[...$('cols').children].forEach((q,j)=>q.setAttribute('aria-pressed',j==i));coral.uniforms.uC.value.set(c);keep();say();lobbyDraw()};return b}));
 $('nick').oninput=()=>{me.n=nameOf($('nick').value);keep();say();lobbyDraw()};
 for(const i of['wm','wl'])$(i).replaceChildren(...worlds.map((w,j)=>{const b=document.createElement('button'),a=document.createElement('i'),t=document.createElement('span');a.style.background=w.css;t.textContent=w.n;b.dataset.w=j;b.id=i+j;b.append(a,t);b.onclick=()=>pickW(j);return b}));setWorld(me.w);
-$('gm0').onclick=()=>pick(0);$('gm1').onclick=()=>pick(1);gmUI();$('arena').onclick=enterArena;$('am').onclick=()=>{audio();toLobby();pick(1)};$('race').onclick=()=>{audio();toLobby()};$('rag').onclick=toLobby;$('back').onclick=$('rmenu').onclick=toMenu;
+$('gm0').onclick=()=>pick(0);$('gm1').onclick=()=>pick(1);gmUI();$('arena').onclick=enterArena;$('am').onclick=()=>{audio();toLobby();pick(1)};$('race').onclick=()=>{audio();toLobby()};$('rag').onclick=toLobby;$('back').onclick=$('rmenu').onclick=$('omenu').onclick=toMenu;
 $('ready').onclick=()=>{if(netS!='on')return;audio();me.rd=me.rd?0:1;say();lobbyDraw()};
 $('bots').onclick=()=>{if(me.gm)return enterArena();audio();if(room)quiet(room.presence({lob:null}));const c=[0,1,2,3,4,5].filter(i=>i!=me.c);startRace('bots',Math.random()*1e9|0,[{id:'a',n:'Juno (bot)',c:c[0],b:0},{me:1},{id:'b',n:'Moss (bot)',c:c[1],b:1},{id:'c',n:'Vega (bot)',c:c[2],b:2}],true);g.race.bot=true};
 setInterval(()=>{if(g.race&&!g.race.bot&&!g.race.ar)for(const v of riv)if((v.gone&&performance.now()-v.gone>4000||!v.on&&g.t0&&performance.now()-g.t0>9000)&&v.f==null)v.left=1},500);
