@@ -13,9 +13,13 @@ A 3D arcade flying and racing game that runs in the browser. Skim a small starsh
 | Boost | Shift | Boost button |
 | Pause | P | Pause button |
 
-## Racing friends
+## Playing with friends
 
-Choose **Race friends**, then **Create a room**, and send the invite link. No account is needed. The race starts when everyone is ready, and three hits shoot a rival down.
+Choose **Play with friends**, then **Create a room**, and send the invite link. No account is needed. The race starts when everyone is ready, and three hits shoot a rival down.
+
+## Sky arena
+
+An open island world for dogfights. Friends in the same room can drop in at any time, and the first to 10 shootdowns wins the round. Pick up repairs, triple shot and endless boost, and use the radar to find people. Bots fill in until a friend arrives.
 
 Players connect directly to each other (WebRTC). The free PeerJS service introduces them, so players in a room can see each other's IP addresses. The room closes when the player who created it leaves.
 
