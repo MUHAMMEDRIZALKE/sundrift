@@ -1,1 +1,24 @@
-# sundrift
+# Sundrift
+
+A 3D arcade flying and racing game that runs in the browser. Skim a small starship down a flooded alien canyon, alone, against bots, or in live races with up to 8 friends.
+
+**Play:** https://muhammedrizalke.github.io/sundrift/
+
+## Controls
+
+| | Computer | Phone |
+|---|---|---|
+| Steer | Mouse or WASD | Drag anywhere |
+| Fire | Hold click or Space | Fires while you drag |
+| Boost | Shift | Boost button |
+| Pause | P | Pause button |
+
+## Racing friends
+
+Choose **Race friends**, then **Create a room**, and send the invite link. No account is needed. The race starts when everyone is ready, and three hits shoot a rival down.
+
+Players connect directly to each other (WebRTC). The free PeerJS service introduces them, so players in a room can see each other's IP addresses. The room closes when the player who created it leaves.
+
+## Code
+
+The whole game is `index.html`. There is no build step: open it in a browser or put it on any static host. It includes [three.js](https://threejs.org) and [PeerJS](https://peerjs.com), both under the MIT license.
