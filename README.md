@@ -8,8 +8,8 @@ A 3D arcade flying and racing game that runs in the browser. Skim a small starsh
 
 | | Computer | Phone |
 |---|---|---|
-| Steer | Mouse or WASD | Drag anywhere |
-| Fire | Hold click or Space | Fires while you drag |
+| Steer | Mouse or WASD | Drag anywhere, or turn on tilt steering |
+| Fire | Hold click or Space | Fires while you drag, or touch and hold with tilt |
 | Boost | Shift | Boost button |
 | Pause | P | Pause button |
 

@@ -76,6 +76,7 @@ dl div{display:flex;flex-direction:column-reverse}dt{font-size:14px;opacity:.85}
   <h1>Sundrift</h1>
   <p>Skim a drowned canyon at full speed. Grab crystals to charge your boost, thread the arches, and shoot down the drones hunting you.</p>
   <div class="row"><button class="go" id="play">Fly solo</button><button id="race" style="min-height:58px">Race friends</button><span id="best"></span></div>
+  <div id="tw" hidden><button class="tl" id="tilt1">Tilt steering: off</button></div>
   <p class="keys" id="keys">Mouse or WASD to steer. Hold click or Space to fire. Shift to boost. P to pause.</p>
 </section>
 <section class="veil" id="lobby" hidden><h2>Race lobby</h2>
@@ -88,7 +89,7 @@ dl div{display:flex;flex-direction:column-reverse}dt{font-size:14px;opacity:.85}
   <div class="row" id="inroom" hidden><span>Room <strong id="rc"></strong></span><button id="copy">Copy invite link</button><input id="lk" readonly hidden aria-label="Invite link"></div>
   <div class="row" id="acts" hidden><button class="go" id="ready">Ready</button><button id="lv">Leave room</button><button id="back">Back</button></div></section>
 <section class="veil" id="res" hidden><h2 id="rh">Finished</h2><ul class="list" id="rl"></ul><div class="row"><button class="go" id="rag">Race again</button><button id="rmenu">Main menu</button></div></section>
-<section class="veil" id="pause" hidden><h2 id="ph">Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="quit">End run</button></div></section>
+<section class="veil" id="pause" hidden><h2 id="ph">Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="quit">End run</button></div><button class="tl" id="tilt2" hidden>Tilt steering: off</button><p id="tn" style="margin:0" aria-live="polite"></p></section>
 <section class="veil" id="over" hidden><h2 id="oh">Wrecked</h2><div id="final">0</div>
   <dl><div><dt>Distance</dt><dd id="od"></dd></div><div><dt>Crystals</dt><dd id="oc"></dd></div><div><dt>Drones</dt><dd id="ok"></dd></div><div><dt>Best score</dt><dd id="ob"></dd></div></dl>
   <button class="go" id="again">Fly again</button></section>
@@ -384,9 +385,9 @@ const die=()=>{mode='dead';g.dead=g.race?2.4:1.5;sfx.boom();boom(shx,g.y,g.z,220
 const over=(t='Wrecked')=>{mode='over';g.sc=Math.round(g.sc);const nb=g.sc>best;if(nb){best=g.sc;try{localStorage.setItem('sundrift-best',best)}catch(e){}}
  $('oh').textContent=nb?'New best':t;$('final').textContent=g.sc.toLocaleString();$('od').textContent=Math.round(-g.z).toLocaleString()+' m';$('oc').textContent=g.cr;$('ok').textContent=g.kl;$('ob').textContent=best.toLocaleString();show();$('again').focus()};
 const show=()=>{$('menu').hidden=mode!='menu';$('pause').hidden=mode!='pause';$('over').hidden=mode!='over';$('hud').hidden=!['play','dead','pause','count'].includes(mode);$('pause').hidden=!(mode=='pause'||g.ov);$('ph').textContent=g.ov?'The race is still running':'Paused';$('quit').textContent=g.race?'Leave race':'End run';$('lobby').hidden=mode!='lobby';$('res').hidden=mode!='fin';$('strip').hidden=!g.race;$('tb').hidden=!touch;$('best').textContent=best?'Best '+best.toLocaleString():'';$('c').style.cursor=mode=='play'?'none':''};
-const begin=()=>{audio();clearRivals();coral.uniforms.uC.value.set(cols[me.c]);fresh();mode='play';ship.visible=true;In.f=0;In.b=0;In.tx=0;In.ty=7;show();document.activeElement?.blur();toast(skies[0].n)};
+const begin=()=>{audio();tl.cal=null;clearRivals();coral.uniforms.uC.value.set(cols[me.c]);fresh();mode='play';ship.visible=true;In.f=0;In.b=0;In.tx=0;In.ty=7;show();document.activeElement?.blur();toast(skies[0].n)};
 const pause=()=>{if(g.race){if(mode=='play'||mode=='dead'){g.ov=!g.ov;show()}return}if(mode=='play'){mode='pause';A?.suspend();show();$('resume').focus()}};
-const resume=()=>{if(g.ov){g.ov=false;show();document.activeElement?.blur()}else if(mode=='pause'){mode='play';audio();show();document.activeElement?.blur()}};
+const resume=()=>{tl.cal=null;if(g.ov){g.ov=false;show();document.activeElement?.blur()}else if(mode=='pause'){mode='play';audio();show();document.activeElement?.blur()}};
 
 /* input */
 const K={},In={m:'k',tx:0,ty:7,f:0,b:0};
@@ -394,15 +395,32 @@ addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(/^(Arrow|S
  if(e.code=='KeyP'||e.code=='Escape')mode=='play'?pause():resume();if(e.code=='KeyM'){mute=!mute;mt()}});
 addEventListener('keyup',e=>{K[e.code]=0});
 const cv=$('c');let tp=null;
-cv.addEventListener('pointerdown',e=>{if(e.pointerType=='touch'){if(!tp){tp={id:e.pointerId,x:e.clientX,y:e.clientY,ox:g.o,oy:g.y};In.m='p';In.tx=g.o;In.ty=g.y;In.f=1}}else if(e.button==0)In.f=1;else if(e.button==2)In.b=1});
-addEventListener('pointermove',e=>{if(mode!='play')return;if(e.pointerType=='touch'){if(tp&&tp.id==e.pointerId){const k=62/Math.min(innerWidth,620);In.tx=clamp(tp.ox+(e.clientX-tp.x)*k,-LX,LX);In.ty=clamp(tp.oy-(e.clientY-tp.y)*k,1.3,HY)}}
+cv.addEventListener('pointerdown',e=>{if(e.pointerType=='touch'){if(!tp){tp={id:e.pointerId,x:e.clientX,y:e.clientY,ox:g.o,oy:g.y};if(!tl.m){In.m='p';In.tx=g.o;In.ty=g.y}In.f=1}}else if(e.button==0)In.f=1;else if(e.button==2)In.b=1});
+addEventListener('pointermove',e=>{if(mode!='play')return;if(e.pointerType=='touch'){if(tp&&!tl.m&&tp.id==e.pointerId){const k=62/Math.min(innerWidth,620);In.tx=clamp(tp.ox+(e.clientX-tp.x)*k,-LX,LX);In.ty=clamp(tp.oy-(e.clientY-tp.y)*k,1.3,HY)}}
  else if(e.target==cv){In.m='p';In.tx=clamp((e.clientX/innerWidth-.5)*2.5*LX,-LX,LX);In.ty=clamp(mix(HY+3,-2,e.clientY/innerHeight),1.3,HY)}});
-const rel=e=>{if(e.pointerType=='touch'){if(tp&&tp.id==e.pointerId){tp=null;In.f=0;In.tx=g.o;In.ty=g.y}}else{In.f=0;In.b=0}};
+const rel=e=>{if(e.pointerType=='touch'){if(tp&&tp.id==e.pointerId){tp=null;In.f=0;if(!tl.m){In.tx=g.o;In.ty=g.y}}}else{In.f=0;In.b=0}};
 addEventListener('pointerup',rel);addEventListener('pointercancel',rel);cv.addEventListener('contextmenu',e=>e.preventDefault());
 $('tb').addEventListener('pointerdown',e=>{In.b=1;$('tb').setPointerCapture(e.pointerId)});for(const n of['pointerup','pointercancel'])$('tb').addEventListener(n,()=>In.b=0);
 $('play').onclick=$('again').onclick=begin;$('resume').onclick=resume;$('pb').onclick=pause;$('quit').onclick=()=>{if(g.race){toLobby();return}audio();over('Run ended')};$('mute').onclick=()=>{mute=!mute;mt()};
 addEventListener('blur',()=>{for(const k in K)K[k]=0;In.f=In.b=0;if(!g.race)pause()});document.addEventListener('visibilitychange',()=>document.hidden&&!g.race&&pause());
-if(touch)$('keys').textContent='Drag anywhere to steer; you fire while you drag. Hold the Boost button to surge.';
+/* tilt steering: gravity in screen axes, so it works in portrait and landscape */
+const tl={m:0,cal:null,x:0,y:0,seen:0,on:0},tiltable=touch&&'DeviceOrientationEvent'in window,tsay=t=>{$('tn').textContent=t;$('keys').textContent=t||(tl.m?'Tilt to steer. Touch and hold the screen to fire, and hold Boost to surge. Pause and resume to recenter.':'Drag anywhere to steer; you fire while you drag. Hold the Boost button to surge.')};
+const tiltUI=()=>{for(const i of['tilt1','tilt2'])$(i).textContent='Tilt steering: '+['off','on','on, up and down flipped'][tl.m]};
+const onTilt=e=>{if(e.beta==null||e.gamma==null)return;tl.seen=1;if(!tl.m)return;
+ const k=Math.PI/180,b=e.beta*k,c=e.gamma*k,a=(screen.orientation?.angle??window.orientation??0)*k,ux=-Math.cos(b)*Math.sin(c),uy=Math.sin(b),uz=Math.cos(b)*Math.cos(c),
+  sx=ux*Math.cos(a)-uy*Math.sin(a),sy=ux*Math.sin(a)+uy*Math.cos(a),roll=Math.asin(clamp(-sx,-1,1))/k,pitch=Math.atan2(sy,uz)/k;
+ if(!tl.cal){tl.cal={r:clamp(roll,-12,12),p:pitch};tl.x=tl.y=0}
+ const dp=((pitch-tl.cal.p+540)%360)-180;tl.x+=(roll-tl.cal.r-tl.x)*.35;tl.y+=(dp-tl.y)*.35;
+ if(mode=='play'||mode=='count'){In.m='p';In.tx=clamp(tl.x/20*LX,-LX,LX);In.ty=clamp(9+(tl.m==2?-1:1)*tl.y/14*13,1.3,HY)}};
+const tiltOn=async()=>{if(tl.on)return true;try{const D=window.DeviceOrientationEvent;if(D.requestPermission&&await D.requestPermission()!='granted')throw 0;addEventListener('deviceorientation',onTilt);tl.on=1;return true}catch(e){return false}};
+const tiltSet=async m=>{tl.m=m;tl.cal=null;if(m&&!await tiltOn()){tl.m=0;tiltUI();tsay('Your phone did not allow motion access, so drag steering is on.');return}
+ tiltUI();tsay('');try{localStorage.setItem('sundrift-tilt',tl.m)}catch(e){}
+ if(tl.m)setTimeout(()=>{if(tl.m&&!tl.seen){tl.m=0;tiltUI();tsay('No tilt sensor answered, so drag steering is on.')}},2000)};
+if(tiltable){$('tw').hidden=$('tilt2').hidden=false;$('tilt1').onclick=$('tilt2').onclick=()=>tiltSet((tl.m+1)%3);
+ try{tl.m=[0,1,2][+localStorage.getItem('sundrift-tilt')]||0}catch(e){}tiltUI();
+ if(tl.m)addEventListener('click',()=>{if(tl.m&&!tl.on)tiltSet(tl.m)},{once:true,capture:true});
+ (screen.orientation||window).addEventListener(screen.orientation?'change':'orientationchange',()=>tl.cal=null)}
+if(touch)tsay('');
 
 /* ---------- Racing: rivals, bots, lobby and live link ---------- */
 const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -516,7 +534,7 @@ addEventListener('hashchange',invited);setTimeout(invited,300);
 const step=dt=>{tm+=dt;U.uT.value=tm;const live=mode=='play',D=-g.z;
  if(mode=='pause')return;
  if(mode=='dead'&&(g.dead-=dt)<=0){if(g.race){mode='play';g.sh=3;g.inv=2.5;g.sp=25;ship.visible=true}else over()}
- if(mode=='count'){const a=Math.ceil(g.cd);g.cd-=dt;const b=Math.ceil(g.cd);if(b!=a){if(b>0){toast(''+b,.8);tone(440,now(),.2,'triangle',.2)}else{mode='play';g.t0=performance.now();toast('Go',.8);tone(880,now(),.5,'triangle',.25);show()}}}
+ if(mode=='count'){const a=Math.ceil(g.cd);g.cd-=dt;const b=Math.ceil(g.cd);if(b!=a){if(b>0){toast(''+b,.8);tone(440,now(),.2,'triangle',.2)}else{mode='play';tl.cal=null;g.t0=performance.now();toast('Go',.8);tone(880,now(),.5,'triangle',.25);show()}}}
  /* steer */
  if(live){let ax,ay;if(In.m=='k'){ax=((K.KeyD||K.ArrowRight)?1:0)-((K.KeyA||K.ArrowLeft)?1:0);ay=((K.KeyW||K.ArrowUp)?1:0)-((K.KeyS||K.ArrowDown)?1:0);ax*=36;ay*=26}
   else{ax=clamp((In.tx-g.o)*6,-52,52);ay=clamp((In.ty-g.y)*6,-40,40)}
