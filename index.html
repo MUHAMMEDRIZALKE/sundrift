@@ -58,6 +58,7 @@ dl div{display:flex;flex-direction:column-reverse}dt{font-size:14px;opacity:.85}
 #lobby{align-items:flex-start;justify-content:safe center;overflow-y:auto;background:linear-gradient(90deg,rgba(8,26,34,.86),rgba(8,26,34,.5))}#lobby>*{width:min(480px,100%);flex:none}#lobby p{margin:0}
 #lobby label{display:block;font-size:14px;margin-bottom:6px}
 #nick{width:100%;height:48px;padding:0 14px;border:0;border-radius:4px;background:var(--ink);color:#0c2a33;font:600 17px Sora,system-ui,sans-serif;user-select:text;-webkit-user-select:text}#nick:focus-visible{outline:3px solid var(--hot)}
+#gm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#gm button{padding:14px;text-align:left;line-height:1.35;border:3px solid transparent;min-height:92px;display:flex;flex-direction:column;gap:4px}#gm b{font:800 17px/1.2 Unbounded,Sora,sans-serif}#gm span{font-weight:400;font-size:14px}#gm button[aria-pressed=true]{background:var(--ink);color:#0c2a33;border-color:var(--hot)}
 #code,#lk{height:48px;padding:0 14px;border:0;border-radius:4px;background:var(--ink);color:#0c2a33;font:600 17px Sora,system-ui,sans-serif;user-select:text;-webkit-user-select:text}#code{width:130px;text-transform:uppercase}#lk{width:100%;font-size:16px}#rc{font:800 24px Unbounded,Sora,sans-serif;margin-left:6px;user-select:text;-webkit-user-select:text}
 #cols{display:flex;gap:8px}#cols button{width:44px;min-height:44px;padding:0;border:3px solid transparent}#cols button[aria-pressed=true]{border-color:#fff}
 .list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,246,234,.22);font-weight:600}.list li span:last-child{margin-left:auto;font-weight:400;font-variant-numeric:tabular-nums}.list b{width:14px;height:14px;border-radius:50%;flex:none}
@@ -88,14 +89,14 @@ dl div{display:flex;flex-direction:column-reverse}dt{font-size:14px;opacity:.85}
   <p class="keys" id="keys">Mouse or WASD to steer. Hold click or Space to fire. Shift to boost. P to pause.</p>
 </section>
 <section class="veil" id="lobby" hidden><h2>Lobby</h2>
-  <p><strong>Race:</strong> press Ready, and the first through the finish ring wins. <strong>Sky arena:</strong> fly anywhere, drop in at any time, and shoot each other down.</p>
+  <div id="gm" role="group" aria-label="Choose a game"><button id="gm0"><b>Race</b><span>First through the finish ring wins</span></button><button id="gm1"><b>Sky arena</b><span>Fly anywhere and shoot each other down</span></button></div>
   <div><label for="nick">Pilot name</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false"></div>
   <div id="cols" role="group" aria-label="Ship color"></div>
   <div><ul class="list" id="pilots"></ul><p id="net" style="margin-top:10px" aria-live="polite"></p></div>
-  <div id="solo"><div class="row"><button class="go" id="mkroom">Create a room</button><button id="bots">Race bots</button><button id="arena2">Arena with bots</button></div>
+  <div id="solo"><div class="row"><button class="go" id="mkroom">Create a room</button><button id="bots">Practice with bots</button></div>
     <label for="code" style="margin-top:18px">Got a code from a friend?</label><div class="row"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code"><button id="join">Join</button><button id="back2">Back</button></div></div>
   <div class="row" id="inroom" hidden><span>Room <strong id="rc"></strong></span><button id="copy">Copy invite link</button><input id="lk" readonly hidden aria-label="Invite link"></div>
-  <div class="row" id="acts" hidden><button class="go" id="ready">Ready to race</button><button id="arena">Sky arena</button><button id="lv">Leave room</button><button id="back">Back</button></div></section>
+  <div class="row" id="acts" hidden><button class="go" id="ready">Ready to race</button><button class="go" id="arena">Enter arena</button><button id="lv">Leave room</button><button id="back">Back</button></div></section>
 <section class="veil" id="res" hidden><h2 id="rh">Finished</h2><ul class="list" id="rl"></ul><div class="row"><button class="go" id="rag">Race again</button><button id="rmenu">Main menu</button></div></section>
 <section class="veil" id="pause" hidden><h2 id="ph">Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="quit">End run</button></div><button class="tl" id="tilt2" hidden>Tilt steering: off</button><p id="tn" style="margin:0" aria-live="polite"></p></section>
 <section class="veil" id="over" hidden><h2 id="oh">Wrecked</h2><div id="final">0</div>
@@ -496,7 +497,7 @@ const astep=dt=>{const a=g.a;tm+=dt;U.uT.value=tm;if(mode=='dead'&&(g.dead-=dt)<
  /* rivals */
  for(const v of [...riv]){if(v.bot)flyBot(v,dt);else if(v.s){const q=v.s,ag=Math.min(.5,(performance.now()-v.at)/1000),k=Math.min(1,dt*10),e=dirOf(q.yaw,q.pit).multiplyScalar(q.sp*ag),X=q.x+e.x,Yy=q.y+e.y,Zz=q.z+e.z;if(v.x===undefined||Math.hypot(X-v.x,Zz-v.z)>90){v.x=X;v.y=Yy;v.z=Zz;v.yaw=q.yaw;v.pit=q.pit;v.rol=q.rol}
    v.x+=(X-v.x)*k;v.y+=(Yy-v.y)*k;v.z+=(Zz-v.z)*k;v.yaw+=wrap(q.yaw-v.yaw)*k;v.pit+=(q.pit-v.pit)*k;v.rol+=(q.rol-v.rol)*k;v.sp=q.sp;v.d=q.d;v.fr=q.fr;v.hp=q.hp;v.tri=q.tri}
-  if(v.x===undefined){v.m.visible=false;continue}
+  if(!v.bot&&v.s)v.left=performance.now()-v.at>6000?1:0;if(v.x===undefined){v.m.visible=false;continue}
   if(v.d&&!v.wd){boom(v.x,v.y,v.z,150,cHot,42);boom(v.x,v.y,v.z,50,cW,24);if(Math.hypot(v.x-a.x,v.z-a.z)<600)sfx.boom()}v.wd=v.d;
   v.sh=Math.ceil(clamp(v.hp,0,100)/33.4);v.m.visible=!v.d&&!v.left;v.m.position.set(v.x,v.y,v.z);v.m.rotation.set(v.pit,v.yaw,v.rol);
   v.fd=(v.fd||0)-dt;if(v.fr&&!v.d&&v.fd<=0){v.fd=.12;burst(v,v.yaw,v.pit,0,v.tri)}}
@@ -554,7 +555,7 @@ const fx=(dt,pw,vx)=>{
 /* ---------- Racing: rivals, bots, lobby and live link ---------- */
 const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const cols=['#ff5a30','#1fa8ff','#ffd02e','#a45cff','#2fc765','#ff5fa8'],colN=['Coral','Blue','Yellow','Violet','Green','Pink'];
-const me={n:'',c:rnd(6)|0,rd:0};try{const v=JSON.parse(localStorage.getItem('sundrift-pilot')||'{}');if(typeof v.n=='string')me.n=v.n.slice(0,14);if(cols[v.c])me.c=v.c}catch(e){}
+const me={n:'',c:rnd(6)|0,rd:0,gm:0,gn:0};try{const v=JSON.parse(localStorage.getItem('sundrift-pilot')||'{}');if(typeof v.n=='string')me.n=v.n.slice(0,14);if(cols[v.c])me.c=v.c}catch(e){}
 if(!me.n)me.n='Pilot '+rnd(10,99).toFixed(0);$('nick').value=me.n;
 const riv=[],num=(v,a,b,d=0)=>Number.isFinite(v)?clamp(v,a,b):d,nameOf=v=>typeof v=='string'&&v.trim()?v.trim().slice(0,14):'Pilot',colOf=v=>cols[v]?v:0;
 const clearRivals=()=>{for(const v of riv){world.remove(v.m);v.tag.remove()}riv.length=0;arVis(false);if(fin){world.remove(fin);fin=null}};
@@ -594,7 +595,7 @@ let rs='';const raceHud=()=>{const t=table(),p=t.findIndex(v=>v.me)+1;
  if(mode=='fin'){const L=t.map((v,i)=>[v.c,ord(i+1)+'  '+v.n+(v.me?' (you)':'')+((v.me?g.ko:v.ko)?', '+(v.me?g.ko:v.ko)+' shot down':''),v.f!=null?clock(v.f):v.left?'Left':Math.round(Math.max(0,LEN+v.z)/10)*10+' m to go']),k=JSON.stringify(L);if(k!=rs){rs=k;$('rh').textContent=p==1?'You win':'You came '+ord(p);$('rl').replaceChildren(...L.map(a=>row(...a)))}}};
 /* live link: everything travels as presence, so anyone in the room may play */
 const quiet=q=>{q?.catch?.(()=>{})},mePeer=()=>room?.peers().find(p=>p.sameTab)?.peer;
-const say=()=>{if(room)quiet(room.presence({n:me.n,c:me.c,lob:mode=='lobby'?{r:me.rd}:null,...(mode=='lobby'?{s:null}:{})}))};
+const say=()=>{if(room)quiet(room.presence({n:me.n,c:me.c,g:{m:me.gm,n:me.gn},lob:mode=='lobby'?{r:me.rd}:null,...(mode=='lobby'?{s:null}:{})}))};
 const send=()=>{const t=performance.now();if(!g.race||g.race.bot||!room||t-pubT<60)return;pubT=t;const f=(v,k=100)=>Math.round(v*k)/k;
  quiet(room.presence({s:g.race.ar?arSend():{id:g.race.id,z:f(g.z),o:f(g.o),y:f(g.y),vx:f(g.vx,10),vy:f(g.vy,10),sp:f(g.sp,10),b:g.bo?1:0,d:mode=='dead'?1:0,f:g.f==null?null:Math.round(g.f),h:g.hits,k:g.kb,sh:g.sh,ko:g.ko}}))};
 const heard=()=>{if(!room)return;const ps=room.peers().filter(p=>p.kind=='viewer'),my=mePeer();
@@ -605,32 +606,36 @@ const heard=()=>{if(!room)return;const ps=room.peers().filter(p=>p.kind=='viewer
     if(v.f==null&&Number.isFinite(s.f)&&s.f>15000)v.f=s.f;
     const h=num(s.h&&s.h[my],0,1e6);if(h>v.h){v.h=h;if(mode=='play'&&g.inv<=0){g.inv=1.1;g.sp*=.65;g.sh--;if(g.sh<=0){g.kb[v.id]=(g.kb[v.id]||0)+1;toast('Shot down by '+v.n,1.6);die()}else toast('Hit by '+v.n,.9);sfx.hit();$('hurt').style.opacity=.5;boom(shx,g.y,g.z,30,cHot,20,-g.sp)}}}}
   else if(v.on&&v.f==null)v.left=1}
+ for(const p of ps){const q=p.presence.g;if(q&&typeof q=='object'){const n=num(q.n,0,1e6)|0;if(n>me.gn){me.gn=n;me.gm=q.m?1:0;if(me.gm)me.rd=0;gmUI();say()}}}
  if(mode=='lobby'){pilots(ps,my);
   const L=ps.filter(p=>p.presence.lob&&typeof p.presence.lob=='object').sort((a,b)=>a.peer<b.peer?-1:1).slice(0,8);
   for(const p of L.concat(ps.filter(q=>q.presence.s))){const G=p.presence.go;if(G&&typeof G=='object'&&typeof G.id=='string'&&G.id!=lastGo&&Number.isFinite(G.seed)&&Array.isArray(G.who)&&G.who.length<9&&G.who.includes(my)&&me.rd){launch(G,ps);return}}
   if(L.length>1&&L[0].peer==my&&L.every(p=>p.presence.lob.r)){const G={id:my+'-'+Date.now().toString(36),seed:Math.random()*1e9|0,who:L.map(p=>p.peer)};quiet(room.presence({go:G}));clearTimeout(goT);goT=setTimeout(()=>quiet(room.presence({go:null})),9000);launch(G,ps)}}};
 const launch=(G,ps)=>{lastGo=G.id;const my=mePeer();startRace(G.id,G.seed|0,[...new Set(G.who)].map(w=>{const q=ps.find(p=>p.peer==w)?.presence||{};return{me:w==my,id:w,n:nameOf(q.n),c:colOf(q.c)}}));say()};
-const pilots=(ps=[],my)=>{const L=ps.filter(p=>p.presence.lob||p.presence.s),K=JSON.stringify([netS,note,me.n,me.c,me.rd,L.map(p=>[p.peer,p.presence.n,p.presence.c,p.presence.lob,!!p.presence.s])]);if(K==pilots.k)return;pilots.k=K;
- const o=L.filter(p=>p.peer!=my);$('pilots').replaceChildren(row(me.c,me.n+' (you)',me.rd?'Ready':'Not ready'),...o.slice(0,12).map(p=>row(colOf(p.presence.c),nameOf(p.presence.n),p.presence.lob?(p.presence.lob.r?'Ready':'Not ready'):p.presence.s?.id=='arena'?'In the arena':'Racing now')));
+const pilots=(ps=[],my)=>{const L=ps.filter(p=>p.presence.lob||p.presence.s),K=JSON.stringify([me.gm,netS,note,me.n,me.c,me.rd,L.map(p=>[p.peer,p.presence.n,p.presence.c,p.presence.lob,!!p.presence.s])]);if(K==pilots.k)return;pilots.k=K;
+ const o=L.filter(p=>p.peer!=my);$('pilots').replaceChildren(row(me.c,me.n+' (you)',me.gm?'In the lobby':me.rd?'Ready':'Not ready'),...o.slice(0,12).map(p=>row(colOf(p.presence.c),nameOf(p.presence.n),p.presence.lob?(me.gm?'In the lobby':p.presence.lob.r?'Ready':'Not ready'):p.presence.s?.id=='arena'?'In the arena':'Racing now')));
  const on=netS=='on';$('solo').hidden=on||netS=='wait';$('inroom').hidden=$('acts').hidden=!on;$('pilots').hidden=!on;if(on)$('rc').textContent=room.code;
- $('net').textContent=netS=='wait'?'Connecting':!on?note:o.some(p=>p.presence.lob)?'A race starts when everyone here is ready. The arena is open at any time.':'Nobody else is here yet. Send the invite link to your friends.';
+ $('net').textContent=netS=='wait'?'Connecting':!on?note:me.gm&&o.length?(o.some(p=>p.presence.s?.id=='arena')?'The fight is on. Enter the arena to join in.':'Press Enter arena to start. Everyone else can join at any time.'):o.some(p=>p.presence.lob)?'The race starts when everyone here is ready.':'Nobody else is here yet. Send the invite link to your friends.';
+ $('ready').hidden=!!me.gm;$('arena').hidden=!me.gm;$('arena').disabled=netS!='on';$('arena').style.opacity=netS=='on'?1:.45;$('bots').hidden=!!me.gm&&netS=='on';
  $('ready').disabled=netS!='on';$('ready').style.opacity=netS=='on'?1:.45;$('ready').textContent=me.rd?'Not ready':'Ready to race'};
+const gmUI=()=>{for(const i of[0,1])$('gm'+i).setAttribute('aria-pressed',me.gm==i)};
+const pick=m=>{if(me.gm!=m||!me.gn){me.gm=m;me.gn++;me.rd=0}gmUI();say();lobbyDraw()};
 const lobbyDraw=()=>{pilots.k='';if(room)heard();if(mode=='lobby'&&!room)pilots()};
 const toLobby=()=>{clearRivals();mode='lobby';fresh();mode='lobby';ship.visible=true;me.rd=0;coral.uniforms.uC.value.set(cols[me.c]);show();say();lobbyDraw()};
 const toMenu=()=>{clearRivals();mode='menu';fresh();ship.visible=true;me.rd=0;show();if(room)quiet(room.presence({lob:null,s:null}))};
 const keep=()=>{try{localStorage.setItem('sundrift-pilot',JSON.stringify({n:me.n,c:me.c}))}catch(e){}};
 $('cols').replaceChildren(...cols.map((c,i)=>{const b=document.createElement('button');b.id='col'+i;b.style.background=c;b.setAttribute('aria-label',colN[i]);b.setAttribute('aria-pressed',i==me.c);b.onclick=()=>{me.c=i;[...$('cols').children].forEach((q,j)=>q.setAttribute('aria-pressed',j==i));coral.uniforms.uC.value.set(c);keep();say();lobbyDraw()};return b}));
 $('nick').oninput=()=>{me.n=nameOf($('nick').value);keep();say();lobbyDraw()};
-$('am').onclick=$('arena').onclick=enterArena;$('race').onclick=()=>{audio();toLobby()};$('rag').onclick=toLobby;$('back').onclick=$('rmenu').onclick=toMenu;
+$('gm0').onclick=()=>pick(0);$('gm1').onclick=()=>pick(1);gmUI();$('arena').onclick=enterArena;$('am').onclick=()=>{audio();toLobby();pick(1)};$('race').onclick=()=>{audio();toLobby()};$('rag').onclick=toLobby;$('back').onclick=$('rmenu').onclick=toMenu;
 $('ready').onclick=()=>{if(netS!='on')return;audio();me.rd=me.rd?0:1;say();lobbyDraw()};
-$('bots').onclick=()=>{audio();if(room)quiet(room.presence({lob:null}));const c=[0,1,2,3,4,5].filter(i=>i!=me.c);startRace('bots',Math.random()*1e9|0,[{id:'a',n:'Juno (bot)',c:c[0],b:0},{me:1},{id:'b',n:'Moss (bot)',c:c[1],b:1},{id:'c',n:'Vega (bot)',c:c[2],b:2}],true);g.race.bot=true};
+$('bots').onclick=()=>{if(me.gm)return enterArena();audio();if(room)quiet(room.presence({lob:null}));const c=[0,1,2,3,4,5].filter(i=>i!=me.c);startRace('bots',Math.random()*1e9|0,[{id:'a',n:'Juno (bot)',c:c[0],b:0},{me:1},{id:'b',n:'Moss (bot)',c:c[1],b:1},{id:'c',n:'Vega (bot)',c:c[2],b:2}],true);g.race.bot=true};
 setInterval(()=>{if(g.race&&!g.race.bot&&!g.race.ar)for(const v of riv)if((v.gone&&performance.now()-v.gone>4000||!v.on&&g.t0&&performance.now()-g.t0>9000)&&v.f==null)v.left=1},500);
 const offline=(why='')=>{const had=room;room=null;had?.leave();netS='none';note=typeof why=='string'?why:'';me.rd=0;if(location.hash)history.replaceState(null,'',location.pathname+location.search);lobbyDraw()};
 /* Peer-to-peer rooms. The player who creates a room relays for the others; PeerJS only introduces them. */
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',PRE='sundrift-race-',cfg=window.SUNDRIFT_PEER||{};
 const connect=(code,host)=>new Promise((ok,no)=>{
  if(!window.Peer)return no('The connection library is missing.');
- const P=new Map(),links=new Map();let mine={},fn=null,open=false,dead=false,up=null,seen=performance.now(),q=0;
+ const P=new Map(),links=new Map();let mine={},fn=null,open=false,dead=false,up=null,seen=performance.now(),q=0,tries=0,last=performance.now();
  const px=host?new Peer(PRE+code,cfg):new Peer(cfg);
  const put=(k,p)=>P.set(k,Object.freeze({peer:k,kind:'viewer',sameTab:k==px.id,presence:p&&typeof p=='object'?p:{}}));
  const fire=()=>{if(!q&&!dead){q=1;setTimeout(()=>{q=0;if(!dead)fn?.()},0)}};
@@ -640,23 +645,24 @@ const connect=(code,host)=>new Promise((ok,no)=>{
  const fail=m=>{if(dead)return;if(open)offline(m);else{room.leave();no(m)}};
  const ready=()=>{if(open||dead)return;open=true;clearTimeout(to);put(px.id,mine);ok(room)};
  const drop=k=>{const l=links.get(k);if(!l)return;links.delete(k);P.delete(k);try{l.c.close()}catch(e){}all({x:k});fire()};
- const to=setTimeout(()=>fail('Could not connect. Check the code, or try another network.'),15000);
- const tk=setInterval(()=>{const t=performance.now();if(host){all({t:1});for(const[k,l]of links)if(t-l.at>12000)drop(k)}else if(open){tx(up,{t:1});if(t-seen>12000)fail('The connection to the room was lost.')}},2000);
- px.on('open',()=>{if(host)return ready();if(up)return;up=px.connect(PRE+code,{reliable:true,serialization:'json'});
+ const to=setTimeout(()=>fail('Could not connect. Check the code, or try another network.'),32000);
+ const tk=setInterval(()=>{const t=performance.now();if(t-last>5000){seen=t;for(const l of links.values())l.at=t}last=t;if(px.disconnected&&!px.destroyed&&open)px.reconnect();if(host){all({t:1});for(const[k,l]of links)if(t-l.at>45000)drop(k)}else if(open){tx(up,{t:1});if(t-seen>45000)fail('The connection to the room was lost.')}},2000);
+ const dial=()=>{if(dead||open)return;up=px.connect(PRE+code,{reliable:true,serialization:'json'});
   up.on('data',m=>{if(!m||typeof m!='object')return;seen=performance.now();if(m.full)return fail('That room is full.');if(Array.isArray(m.all)){for(const e of m.all.slice(0,8))if(Array.isArray(e)&&typeof e[0]=='string')put(e[0],e[1]);ready()}else if(typeof m.x=='string')P.delete(m.x);else if(typeof m.k=='string'&&m.k!=px.id&&(P.has(m.k)||P.size<8))put(m.k,m.p);fire()});
-  up.on('close',()=>fail('The host left, so the room closed.'))});
+  up.on('close',()=>{if(open)fail('The host left, so the room closed.')})};
+ px.on('open',()=>{if(host)return ready();if(!up)dial()});
  px.on('connection',c=>{if(!host)return c.close();c.on('open',()=>{if(links.size>=7){tx(c,{full:1});setTimeout(()=>c.close(),500);return}links.set(c.peer,{c,at:performance.now()});put(c.peer,{});tx(c,{all:[...P].map(([k,v])=>[k,v.presence])});all({k:c.peer,p:{}},c.peer);fire()});
   c.on('data',m=>{const l=links.get(c.peer);if(!l||!m||typeof m!='object')return;l.at=performance.now();if(m.p&&typeof m.p=='object'&&JSON.stringify(m.p).length<4096){put(c.peer,m.p);all({k:c.peer,p:m.p},c.peer);fire()}});
   c.on('close',()=>drop(c.peer))});
  px.on('disconnected',()=>{if(!dead&&open)setTimeout(()=>{if(!dead&&px.disconnected&&!px.destroyed)px.reconnect()},2000)});
- px.on('error',e=>{if(!open)fail(e.type=='peer-unavailable'?'No room has that code. Check it, or ask your friend to create a new one.':e.type=='unavailable-id'?'That code is taken. Try again.':'Could not connect. Check your internet and try again.')});
+ px.on('error',e=>{if(!open&&!host&&e.type=='peer-unavailable'&&++tries<4){setTimeout(dial,2500);return}if(!open)fail(e.type=='peer-unavailable'?'No room has that code. Check it, or ask your friend to create a new one.':e.type=='unavailable-id'?'That code is taken. Try again.':'Could not connect. Check your internet and try again.')});
  addEventListener('pagehide',()=>room.leave(),{once:true})});
-const enter=async(code,host)=>{if(netS!='none')return;netS='wait';note='';lobbyDraw();try{const q=await connect(code,host);room=q;netS='on';history.replaceState(null,'','#'+code);$('lk').hidden=true;q.onPeers(heard);if(mode=='lobby')say();else quiet(q.presence({n:me.n,c:me.c}));lobbyDraw()}catch(e){offline(typeof e=='string'?e:'Could not connect.')}};
+const enter=async(code,host)=>{if(netS!='none')return;netS='wait';note='';me.gn=host?1:0;lobbyDraw();try{const q=await connect(code,host);room=q;netS='on';if(host&&mode=='lobby')me.gn=Math.max(1,me.gn);history.replaceState(null,'','#'+code);$('lk').hidden=true;q.onPeers(heard);if(mode=='lobby')say();else quiet(q.presence({n:me.n,c:me.c,g:{m:me.gm,n:me.gn}}));lobbyDraw()}catch(e){offline(typeof e=='string'?e:'Could not connect.')}};
 const tidy=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
 $('mkroom').onclick=()=>{audio();let c='';for(const v of crypto.getRandomValues(new Uint8Array(5)))c+=ABC[v%ABC.length];enter(c,true)};
 $('join').onclick=()=>{audio();const c=tidy($('code').value);if(c.length==5)enter(c,false);else{note='A room code has 5 letters or numbers.';lobbyDraw()}};
 $('code').onkeydown=e=>{if(e.key=='Enter')$('join').click()};
-$('arena2').onclick=enterArena;$('lv').onclick=()=>offline();$('back2').onclick=toMenu;
+$('lv').onclick=()=>offline();$('back2').onclick=toMenu;
 $('copy').onclick=async()=>{const u=location.href.split('#')[0]+'#'+room.code;try{await navigator.clipboard.writeText(u);$('copy').textContent='Copied'}catch(e){$('lk').hidden=false;$('lk').value=u;$('lk').select()}setTimeout(()=>$('copy').textContent='Copy invite link',1800)};
 const invited=()=>{const c=tidy(location.hash.slice(1));if(c.length==5&&netS=='none'&&(mode=='menu'||mode=='lobby')){$('code').value=c;if(mode!='lobby')toLobby();enter(c,false)}};
 addEventListener('hashchange',invited);setTimeout(invited,300);

@@ -15,7 +15,7 @@ A 3D arcade flying and racing game that runs in the browser. Skim a small starsh
 
 ## Playing with friends
 
-Choose **Play with friends**, then **Create a room**, and send the invite link. No account is needed. The race starts when everyone is ready, and three hits shoot a rival down.
+Choose **Play with friends**, pick **Race** or **Sky arena**, press **Create a room**, and send the invite link. No account is needed. In a race, everyone presses Ready to start, and three hits shoot a rival down.
 
 ## Sky arena
 
